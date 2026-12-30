@@ -285,6 +285,10 @@ const showHelp=open=>{helpEl.hidden=false;helpEl.classList.toggle('min',!open)};
 helpEl.addEventListener('click',e=>{e.stopPropagation();showHelp(helpEl.classList.contains('min')&&!e.target.classList.contains('x'))});
 helpEl.addEventListener('pointerdown',e=>e.stopPropagation());
 const kirill=await makeKirillPainted({height:1.45,sun});
+/* every wizard's spirit guardian floats at their shoulder while they walk; in the finale the cast ones take over */
+const pals=[],palRight=new THREE.Vector3();
+const addPal=(kind,owner)=>{const sp=makeSpirit(S,kind);sp.group.scale.setScalar(.001);pals.push({sp,owner,ph:Math.random()*6,f:0,t:0})};
+addPal('octopus',kirill.group);
 kirill.group.position.copy(START);kirill.setFacing(Math.PI);S.add(kirill.group);
 /* footsteps kick up a little snow, beside whichever foot landed */
 const footPuff=c=>side=>{const p=c.group.position,f=c.getFacing();fx.snowPuff(new THREE.Vector3(p.x+Math.cos(f)*side*.12,p.y,p.z-Math.sin(f)*side*.12))};
@@ -311,7 +315,7 @@ const world={
  start(){mode='play';lastNear=-1;showHelp(true)},
  focus(){R.domElement.focus({preventScroll:true})},
  cast(){startCast()},
- reset(){for(const f of followers)S.remove(f.c.group);followers.length=0;trail.length=0;trail.push(START.clone());
+ reset(){for(const f of followers)S.remove(f.c.group);for(let i=pals.length-1;i>0;i--){S.remove(pals[i].sp.group);pals.splice(i,1)}followers.length=0;trail.length=0;trail.push(START.clone());
   kirill.group.position.copy(START);kirill.setFacing(Math.PI);goal=null;murk.reset();dawn=0;mode='intro'},
  hud(G){
   /* the beacon stands at the next door; finished halls get a tick */
@@ -324,7 +328,7 @@ const world={
    spawnJobs.push(makeKirillPainted({height:1.4,sun,who:WHO[kind]||'kirill'}).then(c=>{spawning--;
     const n=followers.length,back=kirill.group.position.clone().add(new THREE.Vector3(Math.sin(kirill.getFacing()+Math.PI)*(1.1+n),0,Math.cos(kirill.getFacing()+Math.PI)*(1.1+n)));
     if(blocked(back.x,back.z))back.copy(kirill.group.position);
-    c.group.position.copy(back);c.setFacing(kirill.getFacing());c.onStep=footPuff(c);S.add(c.group);followers.push({c,kind});
+    c.group.position.copy(back);c.setFacing(kirill.getFacing());c.onStep=footPuff(c);S.add(c.group);followers.push({c,kind});addPal(kind,c.group);
     fx.sparks(back.clone().setY(.7),60,{color:SCARF[kind],speed:2.2});fx.sparks(back.clone().setY(1.2),30)}))}
  }
 };
@@ -511,6 +515,11 @@ const loop=()=>{const dt=Math.min(clock.getDelta(),.05)*timeScale;
  camStep(dt);
  marker.material.opacity=goal?.55+Math.sin(clock.elapsedTime*5)*.3:Math.max(0,marker.material.opacity-dt*3);
  kirill.update(dt,cam.position);for(const f of followers)f.c.update(dt,cam.position);
+ palRight.setFromMatrixColumn(cam.matrixWorld,0);
+ for(const p of pals){p.t+=dt;p.f+=((cast?0:1)-p.f)*Math.min(1,dt*3);const g=p.sp.group;g.visible=p.f>.02;if(!g.visible)continue;
+  const o=p.owner.position;g.position.set(o.x+palRight.x*.5,o.y+1.28+Math.sin(p.t*2.2+p.ph)*.08,o.z+palRight.z*.5);
+  g.quaternion.copy(cam.quaternion);g.scale.setScalar(.17*(.6+.4*p.f));p.sp.setFade(.9*p.f);p.sp.halo2.material.opacity=.45*p.f*(.8+.2*Math.sin(p.t*3+p.ph));p.sp.halo2.scale.setScalar(1.6);
+  if(Math.random()<dt*4)fx.mote(g.position,{color:'#9fd0ff',rise:.15,life:.8,jitter:.12,size:.06})}
  {const b=cast?1.6:.27;for(const tp of [tiltH,tiltV])tp.uniforms.band.value+=(b-tp.uniforms.band.value)*Math.min(1,dt*3+(timeScale<1?1:0))}
  composer.render();placeLabels();if(++frames===3)document.title='The Wizards of Expert Ops';requestAnimationFrame(loop)};
 const sizeFx=()=>{const h=wrap.clientHeight*R.getPixelRatio()*2;fx.setPixelScale(h);amb.setPixelScale(h);xmas.setPixelScale(h)};addEventListener('resize',sizeFx);sizeFx();
