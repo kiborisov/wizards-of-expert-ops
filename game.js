@@ -135,7 +135,7 @@ const V={
   <p class="lede">It's Christmas Eve in the village, and the Murk is dimming the lights. It feeds on bad data. Every flawed answer it swallows makes an AI agent a little worse at real work. Walk the village, recruit and vet experts, review their work, and bring enough light to clear it.</p>
   <div class="say"><b>${esc(CFG.author.split(' ')[0])}:</b> ${esc(CFG.hello)}</div>
   <div class="row"><button class="btn" data-a="start">Take the wand</button><span class="small">About 3 minutes · works on a phone · every decision is scored</span></div>
-  <p class="small" style="margin-top:16px">A job-application game by ${esc(CFG.author)} for the ${esc(CFG.role)} role at Patronus AI.</p>`,
+  <p class="small" style="margin-top:16px">A game by ${esc(CFG.author)}.</p>`,
  source:()=>`
   <h2>Outreach Post</h2>
   <p>A brief from research: <b>a financial-analysis environment needs senior experts by Friday.</b> Pick the three channels you'd use first.</p>
@@ -239,7 +239,7 @@ const V={
   </section>
   </div>
   <div class="row">${CFG.auditUrl?`<a class="btn" href="${esc(CFG.auditUrl)}" target="_blank" rel="noopener">Read the full audit write-up</a>`:''}<button class="btn alt" data-a="walk">Walk the village at dawn</button><button class="btn alt" data-a="again">Play again</button></div>
-  <p class="small" style="margin-top:14px">${esc(CFG.author)} · applying for ${esc(CFG.role)}${CFG.contact?` · ${esc(CFG.contact)}`:''}<br>An independent, non-commercial personal project. Not affiliated with or endorsed by Patronus AI.</p>`}
+  <p class="small" style="margin-top:14px">A game by ${esc(CFG.author)}${CFG.contact?` · ${esc(CFG.contact)}`:''}<br>An independent, non-commercial personal project. Not affiliated with or endorsed by Patronus AI.</p>`}
 };
 
 /* ---------- ui ---------- */
