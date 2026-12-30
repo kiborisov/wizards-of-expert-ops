@@ -32,7 +32,7 @@ const CANDS=[
   why:'A good sample doesn\'t fix a credential that can\'t be verified. Check before onboarding: if the licence lapsed, Alex can reapply once it\'s renewed.'}
 ];
 /* the experts you admitted at the Registry Hall, and what each is best at */
-const EXP={m:{n:'Morgan',t:'CPA',s:'recomputes numbers'},p:{n:'Priya',t:'CFA',s:'reads filings closely'}};
+const EXP={m:{n:'Morgan',t:'CPA',s:'redoes the math'},p:{n:'Priya',t:'CFA',s:'reads what the filing really says'}};
 const REV=[
  {id:'04672',who:'m',find:'8,738 million is 8.738 billion, which rounds to $8.74B. The answer says $8.70, so it\'s off.',off:'This is arithmetic on a single number. Morgan will be quicker.',hint:'8,738 million is 8.738 billion. Round that to two decimals. Does it match $8.70?',co:'3M · FY2018 10-K',q:'Year-end FY2018 net PP&E for 3M, in USD billions?',a:'$8.70',ev:'Property, plant and equipment, net: 8,738 (USD millions)',bad:1,
   x:'8,738 million is $8.74B. Every "USD billions" answer in the sample was rounded to one decimal place and then padded with a zero. An automated re-rounding check against the source value would catch it.'},
@@ -172,14 +172,14 @@ const V={
  review:()=>{const r=REV[G.ri],d=G.rdone,X=EXP[r.who];
   return `<h2>Review Lab <span class="small">· answer ${G.ri+1} of ${REV.length}</span></h2>
   ${G.ri===0?`<p>These answers came in from a benchmark's first round of contributors, and they are <b>real items</b> from FinanceBench's public sample (Patronus AI, 2023). A wrong one would grade an AI model as right when it's wrong.</p>
-  <p><b>You're the ops lead.</b> Send each answer to the expert best placed to check it, then act on what she finds. Morgan (CPA) recomputes numbers. Priya (CFA) reads filings closely.</p>`:''}
+  <p><b>You're the ops lead.</b> Send each answer to the expert best placed to check it, then act on what she finds. Morgan (CPA) redoes the math. Priya (CFA) reads what the filing really says.</p>`:''}
   <div class="card">
    <div class="tag">${r.co} · financebench_id_${hf(r.id)}</div>
    <p class="q" style="margin-top:6px">${esc(r.q)}</p>
    <div class="cmp"><div><div class="tag">Submitted answer</div><b>${esc(r.a)}</b></div><div><div class="tag">Evidence in the filing</div>${esc(r.ev)}</div></div>
    ${!G.asked?`${G.offMsg?`<div class="fb bad"><b class="no">${G.offMsg[0]}:</b> "${esc(G.offMsg[1])}"</div>`:''}
-     <p style="margin:8px 0 4px"><b>Who should check it?</b></p>
-     <div class="row">${['m','p'].map(k=>`<button class="btn ${k==='p'?'alt':''}" data-a="ask" data-k="${k}">Ask ${EXP[k].n}&nbsp;<span style="font-weight:600">· ${EXP[k].s}</span></button>`).join('')}</div>`
+     <p style="margin:8px 0 2px"><b>Who should check it?</b> Does this answer need math redone, or a sentence read carefully?</p>
+     <div class="row">${['m','p'].map(k=>`<button class="btn exp-${k}" data-a="ask" data-k="${k}">Ask ${EXP[k].n}<span class="sub">${EXP[k].t} · ${EXP[k].s}</span></button>`).join('')}</div>`
    :`<div class="say"><b>${X.n}, ${X.t}:</b> "${esc(r.find)}"</div>
      ${d?`<div class="fb good"><b class="ok">${r.bad?'Sent back':'Approved'}${G.wrong?', on a second look.':'.'}</b> ${r.x}</div>
        <div class="row"><button class="btn" data-a="rnext">${G.ri<REV.length-1?'Next answer':'Back to the village'}</button></div>`
