@@ -132,7 +132,7 @@ const bad=()=>{G.murk=Math.min(100,G.murk+14);fx.bad()};
 const V={
  intro:()=>`
   <h1>The Wizards of Expert Ops</h1>
-  <p class="lede">It's Christmas Eve in the village, and the Murk is dimming the lights. It feeds on bad data. Every flawed answer it swallows makes an AI agent a little worse at real work. Walk the village, recruit and vet experts, review their work, and bring enough light to clear it.</p>
+  <p class="lede">In this village, the magic is AI, and every spell is learned from answers that experts write and check. Good answers make good magic. But it's Christmas Eve, and the Murk is creeping in: it feeds on bad data, and every flawed answer it swallows makes the magic a little worse. Recruit and vet experts, review their work, and bring enough light to clear it.</p>
   <div class="say"><b>${esc(CFG.author.split(' ')[0])}:</b> ${esc(CFG.hello)}</div>
   <div class="row"><button class="btn" data-a="start">Take the wand</button><span class="small">About 5 minutes · works on a phone · every decision is scored</span></div>
   <p class="small" style="margin-top:16px">A game by ${esc(CFG.author)}, sworn protector of high-quality data.</p>`,
