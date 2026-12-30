@@ -6,7 +6,7 @@ const CFG={
  role:'Internal Strategic Projects Lead',
  auditUrl:'https://github.com/kiborisov/financebench-audit',
  contact:'https://www.linkedin.com/in/kiborisov',
- hello:"Welcome, wizard. Our answers keep going wrong, and only trusted experts can fix them."
+ hello:"Welcome, wizard. A spell is only as good as its measure. Help me gather the experts who check the benchmark itself."
 };
 
 const $=id=>document.getElementById(id);
