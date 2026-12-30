@@ -6,7 +6,7 @@ const CFG={
  role:'Internal Strategic Projects Lead',
  auditUrl:'https://github.com/kiborisov/financebench-audit',
  contact:'',
- hello:"It's my first week as the expert-ops lead, and the Murk is already in the village. Take my wand for three minutes and walk me through the lifecycle, with every step measured."
+ hello:"Welcome, wizard. Our answers keep going wrong, and only trusted experts can fix them."
 };
 
 const $=id=>document.getElementById(id);
