@@ -1,0 +1,145 @@
+{
+ "MI_WoodTrim": {
+  "map": "T_WoodTrim_BaseColor.jpg",
+  "normalMap": "T_WoodTrim_Normal.jpg",
+  "roughnessMap": "T_WoodTrim_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_RockTrim": {
+  "map": "T_RockTrim_BaseColor.jpg",
+  "normalMap": "T_RockTrim_Normal.jpg",
+  "roughnessMap": "T_RockTrim_ORM.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_WindowGlass": {
+  "map": null,
+  "normalMap": null,
+  "roughnessMap": null,
+  "color": [
+   0.800000011920929,
+   0.800000011920929,
+   0.800000011920929,
+   0.09545451402664185
+  ],
+  "alphaMode": "BLEND",
+  "roughness": 0.5
+ },
+ "MI_WoodTrim_Wear": {
+  "map": "T_WoodTrim_BaseColor.jpg",
+  "normalMap": "T_WoodTrim_Normal.jpg",
+  "roughnessMap": "T_WoodTrim_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_MetalOrnaments": {
+  "map": "T_MetalOrnaments_BaseColor.jpg",
+  "normalMap": null,
+  "roughnessMap": "T_MetalOrnaments_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_Brick": {
+  "map": "T_Brick_BaseColor.jpg",
+  "normalMap": "T_Brick_Normal.jpg",
+  "roughnessMap": "T_Brick_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_RedBrick": {
+  "map": "T_RedBrick_BaseColor.jpg",
+  "normalMap": "T_Brick_Normal.jpg",
+  "roughnessMap": "T_Brick_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_UnevenBrick": {
+  "map": "T_UnevenBrick_BaseColor.jpg",
+  "normalMap": "T_UnevenBrick_Normal.jpg",
+  "roughnessMap": "T_UnevenBrick_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_Plaster": {
+  "map": "T_Plaster_BaseColor.jpg",
+  "normalMap": "T_Plaster_Normal.jpg",
+  "roughnessMap": "T_Plaster_ORM.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ },
+ "MI_Vine": {
+  "map": "T_VineLeaf.jpg",
+  "normalMap": null,
+  "roughnessMap": null,
+  "color": [
+   0.10236014425754547,
+   0.3486083149909973,
+   0,
+   1
+  ],
+  "alphaMode": "MASK",
+  "roughness": 0.5
+ },
+ "MI_RoundTiles": {
+  "map": "T_RoundTiles_BaseColor.jpg",
+  "normalMap": "T_RoundTiles_Normal.jpg",
+  "roughnessMap": "T_RoundTiles_Roughness.jpg",
+  "color": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "alphaMode": "OPAQUE",
+  "roughness": 1
+ }
+}

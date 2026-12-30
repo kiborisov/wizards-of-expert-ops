@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Wizards of Expert Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eaf6ef;--paper:#ffffff;--ink:#13242e;--mute:#4f6470;--teal:#0f9d8a;--sun:#ffc94a;--line:#13242e1f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:6px max(14px,3vw);background:var(--paper);border-bottom:1px solid var(--line);position:relative;z-index:2}
+header .t{font-family:Fraunces,Georgia,serif;font-weight:800;font-size:18px}
+#obj{font-weight:800;color:var(--teal);font-size:15px;flex:1 1 220px}
+.meter{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--mute)}
+.meter i{display:block;width:80px;height:9px;border-radius:9px;background:#13242e14;overflow:hidden}
+.meter b{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--teal));width:0}
+#wrap{position:relative;flex:1;overflow:hidden;background:linear-gradient(#f9d9a8 0%,#fbe7c4 30%,#cfe3c0 100%)}
+#wrap canvas{position:absolute;inset:0;display:block;touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none}
+.lab.act{background:#0f9d8aee;box-shadow:0 0 0 3px #ffd27a99,0 2px 8px #0003}
+.lab.done{background:#0f9d8acc}
+#treetip{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:none}#treetip span{display:block;font:700 11px/1 Nunito,system-ui,sans-serif;color:#13242e;background:#ffffffb8;padding:4px 8px;border-radius:999px;white-space:nowrap;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:.95;transform:translateY(-3px)}}
+#gohere{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:none}#gohere span{display:block;font:800 13px/1 Nunito,system-ui,sans-serif;color:#13242e;background:var(--sun);padding:6px 11px;border-radius:999px;box-shadow:0 3px 12px #0004;white-space:nowrap;animation:bob 1s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(8px)}}
+#help{position:absolute;left:12px;bottom:12px;max-width:min(560px,calc(100% - 24px));background:#13242ee8;color:#fff;border-radius:16px;padding:10px 14px;font-size:14.5px;line-height:1.45;box-shadow:0 6px 24px #0004;z-index:3}
+#help b{color:var(--sun)}#help kbd{display:inline-block;min-width:1.5em;text-align:center;background:#ffffff22;border:1px solid #ffffff55;border-radius:5px;padding:0 5px;font:800 12px/1.6 Nunito,system-ui,sans-serif}
+#help .x{float:right;margin:-2px -4px 0 10px;background:none;border:0;color:#fff;font:800 16px Nunito,system-ui;cursor:pointer}
+#help ul{margin:4px 0 0;padding-left:18px}#help.min{padding:6px 12px;cursor:pointer}#help.min ul,#help.min .x,#help.min .h{display:none}
+#help:not(.min) .open{display:none}
+#goarrow{position:absolute;left:0;top:0;z-index:2;pointer-events:none;display:none;align-items:center;gap:6px;background:var(--sun);color:#13242e;font:800 13px/1 Nunito,system-ui,sans-serif;padding:7px 11px;border-radius:999px;box-shadow:0 3px 12px #0004;white-space:nowrap}
+#goarrow i{display:inline-block;font-style:normal;font-size:16px}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font:800 13px/1 Nunito,system-ui,sans-serif;color:#fff;background:#13242ecc;padding:5px 10px;border-radius:999px;box-shadow:0 2px 8px #0003;will-change:transform}
+/* panels, toasts and the ops strip, as in v3 */
+:root{--card:#f1f7f4;--card2:#e2f3ec;--coral:#ff6b4a}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:800;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(32px,6vw,48px)}
+h2{font-size:clamp(22px,4vw,30px)}
+p{margin:0 0 .7em}
+#sheet,#toast{z-index:3}
+#mute{font:inherit;font-size:13.5px;font-weight:800;min-height:44px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+#toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--paper);border:2px solid var(--teal);color:var(--ink);font-size:14.5px;font-weight:800;padding:8px 14px;border-radius:12px;pointer-events:none;opacity:0;transition:opacity .4s;max-width:calc(100% - 24px);text-align:center;box-shadow:0 6px 18px #0002}
+#sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(680px,100%);max-height:72%;overflow-y:auto;background:var(--paper);border-radius:20px 20px 0 0;padding:18px max(16px,3vw) 22px;box-shadow:0 -10px 40px #13242e33}
+#sheet[hidden]{display:none}
+.ops{background:var(--paper);border-top:1px solid var(--line);padding:7px max(14px,3vw);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13.5px;min-height:38px}
+.ops span{white-space:nowrap;color:var(--mute)}
+.ops b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ops .ar{color:var(--teal)}
+.lede{color:var(--mute);font-size:17px}
+.btn{font:inherit;font-weight:800;font-size:17px;min-height:48px;padding:10px 22px;border-radius:14px;border:0;cursor:pointer;background:var(--teal);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.bad{background:var(--coral);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px;margin:12px 0}
+.pick{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px}
+.pick b{display:block;font-size:15.5px}
+.pick span{font-size:13.5px;color:var(--mute)}
+.pick[aria-pressed=true]{border-color:var(--teal);background:var(--card2)}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin:10px 0}
+.who{font-family:Fraunces,Georgia,serif;font-size:21px;font-weight:700}
+.sig{display:grid;gap:8px;margin:10px 0}
+.sig button{font:inherit;text-align:left;color:var(--ink);background:var(--paper);border:1.5px dashed #13242e44;border-radius:12px;padding:10px 12px;cursor:pointer;min-height:48px}
+.sig button.shown{border-style:solid;border-color:var(--line);cursor:default}
+.ok{color:var(--teal);font-weight:800}.no{color:var(--coral);font-weight:800}
+.ev{font-size:14.5px;background:var(--paper);border-left:3px solid var(--sun);padding:8px 12px;border-radius:6px;margin:8px 0}
+.q{font-weight:800;font-size:16.5px}
+.tag{font-size:13px;color:var(--mute)}
+.fb{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--paper)}
+.fb.good{box-shadow:inset 4px 0 0 var(--teal)}.fb.bad{box-shadow:inset 4px 0 0 var(--coral)}
+.boss{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:10px}
+.frag{font:inherit;text-align:left;color:#fff;background:#6a5a86;border:3px solid transparent;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;width:100%;margin-bottom:8px;font-weight:700}
+.frag[aria-pressed=true]{border-color:var(--sun)}
+.frag:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.spell{font:inherit;text-align:left;color:#fff;background:var(--teal);border:0;border-radius:14px;padding:10px 12px;cursor:pointer;min-height:48px;width:100%;margin-bottom:8px;font-weight:700}
+.spell:disabled{opacity:.4;cursor:default}
+.spell{display:block}.spell.hit{background:var(--good,#2f8a4a);opacity:1;outline:3px solid var(--sun)}.spell.miss{background:#9a4a4a;opacity:.55}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px;margin:8px 0}.cmp>div{background:var(--paper);border-radius:10px;padding:8px 12px;font-size:14.5px}.cmp b{font-size:20px}
+@media(max-width:560px){.cmp{grid-template-columns:1fr}}
+#sheet.wide{width:min(1060px,100%);max-height:88%}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 18px;margin:12px 0 6px}
+.parts div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14.5px}
+.parts i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.parts em{display:block;height:100%;background:var(--teal)}
+.parts b{text-align:right;font-variant-numeric:tabular-nums}
+.win2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:18px;align-items:start}
+.audit{background:#fff8e6;border:2px solid var(--sun);border-radius:16px;padding:12px 16px}
+.astat{display:grid;gap:6px}.astat summary{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:10px;align-items:baseline;cursor:pointer;list-style:none}
+.astat summary::-webkit-details-marker{display:none}.astat u{color:var(--teal);font-weight:800;font-size:13px;text-decoration:none;white-space:nowrap}.astat u::after{content:' ▾'}
+.astat details[open] u::after{content:' ▴'}.astat li b{font:inherit;font-weight:800;white-space:normal}.astat ul{margin:6px 0 4px 5.6em;padding-left:18px;font-size:13.5px}.astat li{margin:3px 0}
+.astat b{font-family:Fraunces,Georgia,serif;font-size:21px;white-space:nowrap;color:var(--ink)}.astat span{font-size:14px}
+.say{background:var(--card2);border-radius:16px 16px 16px 4px;padding:12px 16px;margin:8px 0 12px}
+.say b{color:var(--teal)}
+.small{font-size:13.5px;color:var(--mute)}
+.ob{display:grid;gap:8px;margin:12px 0}
+.ob div{background:var(--card);border-radius:12px;padding:10px 14px}
+.ob b{color:var(--teal)}
+.stamp{display:inline-block;border:3px solid var(--teal);color:var(--teal);font-family:Fraunces,Georgia,serif;font-weight:800;font-size:22px;padding:6px 16px;border-radius:12px;transform:rotate(-3deg);margin:4px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:10px 0 14px}
+.tiles div{background:var(--card);border-radius:12px;padding:10px 12px}
+.tiles b{display:block;font-family:Fraunces,Georgia,serif;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tiles .l{font-weight:800;font-size:14px}
+.tiles .w{font-size:13.5px;color:var(--mute)}
+.fun{margin:6px 0}
+.fun div{display:grid;grid-template-columns:7em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14.5px;padding:3px 0}
+.fun i{display:block;height:14px;border-radius:4px;background:var(--teal)}
+.fun span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:800}
+a{color:var(--teal)}
+@media(max-width:560px){header .t{display:none}#obj{font-size:14px;flex-basis:0}.meter i{width:56px}.lab{font-size:12px}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+ <span class="t">The Wizards of Expert Ops</span>
+ <span id="obj"></span>
+ <span class="meter">Charm light <i><b id="lm"></b></i></span>
+ <button id="mute" aria-pressed="true">Sound on</button>
+</header>
+<div id="wrap"><div id="labels"></div>
+ <div id="goarrow"><i>➜</i><span></span></div>
+ <div id="gohere"><span>▼ Go here</span></div>
+ <div id="treetip"><span></span></div>
+ <div id="help" hidden></div>
+ <div id="toast" role="status"></div>
+ <section id="sheet" aria-live="polite" hidden></section>
+</div>
+<div class="ops" id="ops" aria-label="Live ops metrics"></div>
+<script type="module">
+import * as THREE from 'three';
+import {buildVillage,buildSky,HALLS,TOWER,K,height,PLANTS} from './village.js';
+import {initGame} from './game.js';
+import {FX,makeBeacon,makeMurk,makeSpirit,makeAmbience} from './fx.js';
+import {makeChristmas,snowOnRoofs} from './christmas.js';
+import {ROOF_MATS} from './mk.js';
+import {makeKirillPainted} from './kirill.js';
+import {EffectComposer} from './lib/postprocessing/EffectComposer.js';
+import {RenderPass} from './lib/postprocessing/RenderPass.js';
+import {ShaderPass} from './lib/postprocessing/ShaderPass.js';
+import {GTAOPass} from './lib/postprocessing/GTAOPass.js';
+import {UnrealBloomPass} from './lib/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from './lib/postprocessing/OutputPass.js';
+import {RoomEnvironment} from './lib/environments/RoomEnvironment.js';
+
+const wrap=document.getElementById('wrap'),labels=document.getElementById('labels');
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
+wrap.prepend(R.domElement);
+R.domElement.addEventListener('webglcontextlost',e=>console.warn('WebGL context lost'),false);
+
+const S=new THREE.Scene();
+S.fog=new THREE.Fog('#f2cf9c',45,150);
+/* soft reflections and bounce light from a neutral studio environment */
+S.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.2;
+
+/* golden-hour light: a low warm sun from the south-west, a cool sky fill */
+const hemi=new THREE.HemisphereLight('#d4e2ff','#6f7a3c',.95);S.add(hemi);
+const fill=new THREE.DirectionalLight('#b9d4ff',.7);fill.position.set(14,10,-6);S.add(fill);
+const sun=new THREE.DirectionalLight('#ffb878',3.9);
+sun.position.set(-21,12.5,9);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-30,right:30,top:26,bottom:-26,near:1,far:90});
+sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=3;
+S.add(sun);S.add(sun.target);
+buildSky(S,sun.position);
+
+/* strategy camera: looks down at about 45 degrees from the south */
+const cam=new THREE.PerspectiveCamera(30,1,.5,600);
+const CAM={target:new THREE.Vector3(0,.6,2.7),dist:26,pitch:.72,yaw:.15};
+const hash=new URLSearchParams(location.hash.slice(1));
+for(const k of ['dist','pitch','yaw'])if(hash.has(k))CAM[k]=+hash.get(k);if(hash.has('dist'))CAM.userDist=+hash.get('dist');
+for(const [k,i] of [['tx',0],['ty',1],['tz',2]])if(hash.has(k))CAM.target.setComponent(i,+hash.get(k));
+const placeCam=()=>{
+ const {target:t,dist:d,pitch:p,yaw:y}=CAM;
+ cam.position.set(t.x+Math.sin(y)*Math.cos(p)*d,t.y+Math.sin(p)*d,t.z+Math.cos(y)*Math.cos(p)*d);
+ cam.lookAt(t);
+};
+
+/* post-processing: ambient occlusion in corners, a soft glow, a tilt-shift blur for the miniature look */
+/* phones and tablets get a lighter pipeline: no ambient-occlusion or paint pass */
+const LITE=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('lite');
+const composer=new EffectComposer(R);
+composer.addPass(new RenderPass(S,cam));
+const ao=new GTAOPass(S,cam,1,1);ao.blendIntensity=.85;ao.updateGtaoMaterial({radius:.9,distanceExponent:1.4,thickness:1.5,scale:1.1,samples:16});
+/* shadow-only stand-ins (Kirill's sun-facing silhouette) must not be drawn into the ambient-occlusion pass */
+{const base=ao.overrideVisibility.bind(ao);ao.overrideVisibility=function(){base();this.scene.traverse(o=>{if(o.userData.shadowOnly)o.visible=false})}}if(!LITE)composer.addPass(ao);
+const bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.55,.6,.95);composer.addPass(bloom);
+const TILT={uniforms:{tDiffuse:{value:null},dir:{value:new THREE.Vector2()},focus:{value:.55},band:{value:.27}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 dir;uniform float focus,band;varying vec2 vUv;
+  void main(){float b=smoothstep(band*.5,band*1.9,abs(vUv.y-focus));vec4 c=vec4(0.);float wsum=0.;
+   for(int i=-4;i<=4;i++){float w=exp(-float(i*i)/8.);c+=texture2D(tDiffuse,vUv+dir*float(i)*b*1.15)*w;wsum+=w;}
+   gl_FragColor=c/wsum;}`};
+const tiltH=new ShaderPass(TILT),tiltV=new ShaderPass(TILT);
+composer.addPass(new OutputPass());
+/* painterly finish: a generalised Kuwahara filter flattens texture into brush-like strokes */
+const PAINT={uniforms:{tDiffuse:{value:null},px:{value:new THREE.Vector2()},radius:{value:4.}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;uniform vec2 px;uniform float radius;varying vec2 vUv;
+  void main(){vec3 m[8];vec3 s[8];float w[8];
+   for(int k=0;k<8;k++){m[k]=vec3(0.);s[k]=vec3(0.);w[k]=0.;}
+   for(int j=-4;j<=4;j++)for(int i=-4;i<=4;i++){
+    vec2 o=vec2(float(i),float(j));float d=length(o);if(d>4.5)continue;
+    vec3 c=texture2D(tDiffuse,vUv+o*px*radius/4.).rgb;
+    float a=atan(o.y,o.x);int sec=int(mod(floor((a+3.14159265)/0.785398),8.));
+    for(int k=0;k<8;k++){if(k==sec||d<.5){float g=exp(-d*d/12.);m[k]+=c*g;s[k]+=c*c*g;w[k]+=g;}}
+   }
+   vec3 acc=vec3(0.);float wsum=0.;
+   for(int k=0;k<8;k++){vec3 mu=m[k]/w[k];vec3 v=abs(s[k]/w[k]-mu*mu);float sig=v.r+v.g+v.b;float wt=1./(1.+pow(sig*900.,4.));acc+=mu*wt;wsum+=wt;}
+   gl_FragColor=vec4(acc/wsum,1.);}`};
+const paint=new ShaderPass(PAINT);if(!LITE)composer.addPass(paint);
+/* golden-hour grade: warm highlights, cool violet shadows, richer colour, a soft vignette */
+const GRADE={uniforms:{tDiffuse:{value:null}},
+ vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;
+  void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));
+   c=mix(vec3(l),c,1.12);
+   c+=vec3(.06,.025,-.035)*smoothstep(.45,1.,l)+vec3(-.02,-.01,.05)*(1.-smoothstep(0.,.45,l));
+   c=pow(max(c,0.),vec3(1.06));
+   float v=smoothstep(.95,.35,length((vUv-.5)*vec2(1.15,1.)));c*=mix(.62,1.,v);c+=vec3(.05,.025,0.)*(1.-v);
+   gl_FragColor=vec4(c,1.);}`};
+composer.addPass(new ShaderPass(GRADE));
+composer.addPass(tiltH);composer.addPass(tiltV);
+const resize=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;R.setSize(w,h);cam.aspect=w/h;
+ composer.setSize(w,h);composer.setPixelRatio(R.getPixelRatio());
+ tiltH.uniforms.dir.value.set(1/w,0);tiltV.uniforms.dir.value.set(0,1/h);
+ paint.uniforms.px.value.set(1/(w*R.getPixelRatio()),1/(h*R.getPixelRatio()));paint.uniforms.radius.value=3.2*R.getPixelRatio();
+ /* keep the whole village in frame on tall phone screens */
+ cam.fov=w/h<1?30/Math.max(.62,w/h)*.78:30;cam.updateProjectionMatrix()};
+addEventListener('resize',resize);resize();placeCam();
+
+/* look around: drag to turn the village, scroll or pinch to zoom */
+{const el=R.domElement,pts=new Map();let pinch=0;
+ let downAt=null;
+ el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);downAt=pts.size===1?{x:e.clientX,y:e.clientY,t:performance.now()}:null});
+ el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const [px,py]=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){CAM.dist=Math.min(80,Math.max(4,CAM.dist*pinch/d));CAM.userDist=CAM.dist}pinch=d}
+  else{CAM.yaw-=(e.clientX-px)*.006;CAM.pitch=Math.min(1.35,Math.max(.3,CAM.pitch+(e.clientY-py)*.004))}placeCam()});
+ const up=e=>{if(e.type==='pointerup'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<7&&performance.now()-downAt.t<450)onTap(e);pts.delete(e.pointerId);pinch=0;downAt=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+ el.addEventListener('wheel',e=>{e.preventDefault();CAM.dist=Math.min(80,Math.max(4,CAM.dist*Math.exp(e.deltaY*.0012)));placeCam()},{passive:false});}
+
+const halls=await buildVillage(S);
+
+/* building labels: HTML, constant size, pinned above each roof */
+const tags=[];
+const labelOf={};
+for(const id in halls){const g=halls[id];const el=document.createElement('div');el.className='lab';el.textContent=g.userData.name;labels.appendChild(el);tags.push([el,g.userData.top.clone()]);labelOf[id]=el}
+const v=new THREE.Vector3();
+const placeLabels=()=>{const w=wrap.clientWidth,h=wrap.clientHeight;
+ for(const [el,p] of tags){v.copy(p).project(cam);el.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`}
+ /* until someone has tried it, a sign above the star invites a tap */
+ {const tt=document.getElementById('treetip');
+  if(treeTried||mode!=='play'||game.sheetOpen()||cast)tt.style.display='none';
+  else{v.copy(xmas.starPos()).setY(xmas.starPos().y+.7).project(cam);
+   if(v.z<1&&Math.abs(v.x)<.95&&Math.abs(v.y)<.95){tt.style.display='block';tt.firstElementChild.textContent=(TOUCH?'✨ Tap':'✨ Click')+' the star';tt.style.transform=`translate(${(v.x*.5+.5)*w}px,${(-v.y*.5+.5)*h}px) translate(-50%,-100%)`}
+   else tt.style.display='none'}}
+ /* the next task's door gets a bouncing "Go here" sign; when the door is off-screen, an arrow at the edge points to it */
+ const st=game.G.stage,ga=document.getElementById('goarrow'),gh=document.getElementById('gohere');
+ if(st>=5||mode!=='play'||game.sheetOpen()||cast){ga.style.display=gh.style.display='none';return}
+ v.copy(DOORS[st]).setY(2.3).project(cam);const behind=v.z>1;let x=v.x,y=v.y;if(behind){x=-x;y=-y}
+ if(!behind&&Math.abs(x)<.95&&Math.abs(y)<.95){ga.style.display='none';gh.style.display='block';gh.style.transform=`translate(${(x*.5+.5)*w}px,${(-y*.5+.5)*h}px) translate(-50%,-100%)`;return}
+ gh.style.display='none';
+ const k=1/Math.max(Math.abs(x)/.86,Math.abs(y)/.78,1e-6),ex=(x*k*.5+.5)*w,ey=(-y*k*.5+.5)*h;
+ ga.style.display='flex';ga.querySelector('span').textContent=NAMES[st];
+ ga.querySelector('i').style.transform=`rotate(${Math.atan2(-y,x)}rad)`;
+ const gw=ga.offsetWidth/2+8,gy=ga.offsetHeight/2+8;
+ ga.style.transform=`translate(${Math.min(w-gw,Math.max(gw,ex))}px,${Math.min(h-gy,Math.max(gy,ey))}px) translate(-50%,-50%)`};
+
+/* ---------- the cast: Kirill, and the expert wizards who join him ---------- */
+const START=new THREE.Vector3(0,0,4.8);
+/* how to play, worded for the device in hand; it folds into a small button once the first building is reached */
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const helpEl=document.getElementById('help');
+helpEl.innerHTML=`<button class="x" aria-label="Hide the controls">×</button><span class="open">❔ Controls</span><span class="h"><b>How to play</b></span><ul>${TOUCH
+ ?'<li><b>Tap</b> the ground to walk there</li><li><b>Drag</b> to look around, <b>pinch</b> to zoom</li><li>Follow the yellow <b>Go here</b> sign. Each building opens a task when you reach its door</li><li>Tap the Christmas tree for a surprise</li>'
+ :'<li><b>Click</b> the ground to walk there, or use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrow keys</li><li><b>Drag</b> to look around, <b>scroll</b> to zoom</li><li>Follow the yellow <b>Go here</b> sign. Each building opens a task when you reach its door</li><li>Click the Christmas tree for a surprise</li>'}</ul>`;
+const showHelp=open=>{helpEl.hidden=false;helpEl.classList.toggle('min',!open)};
+helpEl.addEventListener('click',e=>{e.stopPropagation();showHelp(helpEl.classList.contains('min')&&!e.target.classList.contains('x'))});
+helpEl.addEventListener('pointerdown',e=>e.stopPropagation());
+const kirill=await makeKirillPainted({height:1.45,sun});
+kirill.group.position.copy(START);kirill.setFacing(Math.PI);S.add(kirill.group);
+/* footsteps kick up a little snow, beside whichever foot landed */
+const footPuff=c=>side=>{const p=c.group.position,f=c.getFacing();fx.snowPuff(new THREE.Vector3(p.x+Math.cos(f)*side*.12,p.y,p.z-Math.sin(f)*side*.12))};
+/* the experts admitted in the vetting round, painted from sheet-2: Morgan (fox spirit) and Priya (heron spirit) */
+const WHO={fox:'morgan',heron:'priya'},SCARF={fox:'#c8602a',heron:'#2f8a4a'};
+const followers=[];let spawning=0;const spawnJobs=[];
+const trail=[START.clone()];
+
+/* ---------- effects ---------- */
+const fx=new FX(S,cam);kirill.onStep=footPuff(kirill);
+const beacon=makeBeacon(S),murk=makeMurk(S),amb=makeAmbience(S,PLANTS);
+const xmas=makeChristmas(S,{halls,HALLS});for(const m of ROOF_MATS)snowOnRoofs(m);
+/* the Murk floats in front of the Observatory, above the north road */
+murk.group.position.set(2.5,1.5,-4.3);
+const DOORS=HALLS.map(h=>halls[h.id].userData.door.clone()),NAMES=HALLS.map(h=>h.name);
+const head=(o,up=1.25)=>o.group.position.clone().add(new THREE.Vector3(0,up,0));
+
+/* ---------- the game: panels and scoring from v3, wired to this world ---------- */
+let mode='intro',cast=null,lastNear=-1,prevMurk=.3;
+const base={sun:sun.intensity,sunC:sun.color.clone(),hemi:hemi.intensity};
+const world={
+ good(){fx.sparks(head(kirill),46);fx.sparks(head(kirill,.4),14,{speed:1.5,up:1.5})},
+ bad(){fx.gloom(head(kirill,1),26);fx.shake=Math.max(fx.shake,.45)},
+ start(){mode='play';lastNear=-1;showHelp(true)},
+ focus(){R.domElement.focus({preventScroll:true})},
+ cast(){startCast()},
+ reset(){for(const f of followers)S.remove(f.c.group);followers.length=0;trail.length=0;trail.push(START.clone());
+  kirill.group.position.copy(START);kirill.setFacing(Math.PI);goal=null;murk.reset();dawn=0;mode='intro'},
+ hud(G){
+  /* the beacon stands at the next door; finished halls get a tick */
+  HALLS.forEach((h,i)=>{const el=labelOf[h.id];el.classList.toggle('act',i===G.stage&&G.stage<5&&mode!=='intro');el.classList.toggle('done',i<G.stage);el.textContent=(i<G.stage?'✓ ':'')+h.name});
+  if(G.stage<5&&G.scr!=='intro')beacon.moveTo(beaconAt!==G.stage?DOORS[G.stage]:DOORS[G.stage]),beaconAt=G.stage;else beacon.hide();
+  murk.setLevel(G.stage>=5?0:G.murk/100);
+  /* new experts step out of a burst of light behind Kirill */
+  const want=G.team.slice(1);
+  while(followers.length+spawning<want.length){const kind=want[followers.length+spawning];spawning++;
+   spawnJobs.push(makeKirillPainted({height:1.4,sun,who:WHO[kind]||'kirill'}).then(c=>{spawning--;
+    const n=followers.length,back=kirill.group.position.clone().add(new THREE.Vector3(Math.sin(kirill.getFacing()+Math.PI)*(1.1+n),0,Math.cos(kirill.getFacing()+Math.PI)*(1.1+n)));
+    if(blocked(back.x,back.z))back.copy(kirill.group.position);
+    c.group.position.copy(back);c.setFacing(kirill.getFacing());c.onStep=footPuff(c);S.add(c.group);followers.push({c,kind});
+    fx.sparks(back.clone().setY(.7),60,{color:SCARF[kind],speed:2.2});fx.sparks(back.clone().setY(1.2),30)}))}
+ }
+};
+let beaconAt=-1;
+const game=initGame(world);
+
+/* ---------- walking: tap or click the ground (or a building, to go to its door), or WASD / arrow keys ---------- */
+const R_BODY=.32;
+const blocked=(x,z)=>{
+ if(Math.hypot(x,z)>21)return true;
+ for(const h of HALLS){
+  if(Math.abs(x-h.x)<h.hx+R_BODY&&Math.abs(z-h.z)<h.hz+R_BODY)return true;
+  if(h.tower&&Math.hypot(x-h.x-h.tower.dx,z-h.z-h.tower.dz)<2*K+R_BODY+.1)return true}
+ if(Math.hypot(x,z)<1.45)return true;   /* the Christmas tree and its presents */
+ return Math.hypot(x-TOWER.x,z-TOWER.z)<2*K+R_BODY+.1};
+/* the dais in the middle is a low step: walk up onto it */
+const groundY=(x,z)=>Math.hypot(x,z)<1.8?.16:Math.max(0,height(x,z));
+let goal=null;const keys=new Set();
+const canWalk=()=>mode==='play'&&!cast&&!game.sheetOpen();
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(canWalk()&&['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys.add(k);goal=null;game.au();e.preventDefault()}});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+/* testing: #kx=..&kz=.. puts Kirill somewhere, #goto=x,z sends him walking on load */
+if(hash.has('kx'))kirill.group.position.set(+hash.get('kx'),0,+hash.get('kz')||0);
+if(hash.has('goto')){const [gx,gz]=hash.get('goto').split(',').map(Number);goal=new THREE.Vector2(gx,gz)}
+/* a small gold ring marks where he is heading */
+const marker=new THREE.Mesh(new THREE.RingGeometry(.22,.3,40),new THREE.MeshBasicMaterial({color:'#ffd27a',transparent:true,opacity:0,depthWrite:false,toneMapped:false}));
+marker.rotation.x=-Math.PI/2;S.add(marker);
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),hallMeshes=Object.values(halls);
+function onTap(e){
+ if(mode==='intro'||cast||game.sheetOpen())return;game.au();
+ const r=R.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ if(ray.intersectObject(xmas.tree,true).length){treeMagic();return}
+ const hit=ray.intersectObjects(hallMeshes,true)[0];
+ let p=null;
+ if(hit){let o=hit.object;while(o&&!o.userData.door)o=o.parent;if(o)p=o.userData.door.clone()}
+ if(!p){const t=-ray.ray.origin.y/ray.ray.direction.y;if(t>0)p=ray.ray.origin.clone().addScaledVector(ray.ray.direction,t)}
+ if(!p||blocked(p.x,p.z))return;
+ goal=new THREE.Vector2(p.x,p.z);marker.position.set(p.x,groundY(p.x,p.z)+.03,p.z);marker.material.opacity=.9;
+ for(let k=0;k<8;k++)fx.mote({x:p.x,y:.1,z:p.z},{color:'#ffffff',rise:1.2,life:.5,jitter:.25});
+}
+/* show a pointing hand over the tree (desktop only), so it invites a click */
+{let lastHover=0;R.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||performance.now()-lastHover<120)return;lastHover=performance.now();
+ const r=R.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,cam);
+ R.domElement.style.cursor=ray.intersectObject(xmas.tree,true).length?'pointer':''})}
+const SPEED=3.1;
+/* move a character one step toward (dx,dz), sliding along walls; returns whether it moved */
+const stepChar=(c,dx,dz,dt,speed)=>{
+ const pos=c.group.position,len=Math.hypot(dx,dz);
+ if(len<1e-4){c.setSpeed(0);return false}
+ const stepLen=Math.min(speed*dt,len);const sx=dx/len*stepLen,sz=dz/len*stepLen;
+ let moved=true;
+ if(!blocked(pos.x+sx,pos.z+sz)){pos.x+=sx;pos.z+=sz}
+ else if(!blocked(pos.x+sx,pos.z)){pos.x+=sx}
+ else if(!blocked(pos.x,pos.z+sz)){pos.z+=sz}
+ else moved=false;
+ pos.y+=(groundY(pos.x,pos.z)-pos.y)*Math.min(1,dt*12);
+ const want=Math.atan2(sx,sz);let f=c.getFacing(),d=Math.atan2(Math.sin(want-f),Math.cos(want-f));
+ c.setFacing(f+d*Math.min(1,dt*10));c.setSpeed(moved?speed:0);return moved;
+};
+const walkStep=dt=>{
+ const pos=kirill.group.position;let dx=0,dz=0,unbounded=false;
+ if(canWalk()&&keys.size){const f=(keys.has('w')||keys.has('arrowup')?1:0)-(keys.has('s')||keys.has('arrowdown')?1:0),sd=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
+  /* relative to the camera: up on screen is away from it */
+  const fy=CAM.yaw;dx=-Math.sin(fy)*f+Math.cos(fy)*sd;dz=-Math.cos(fy)*f-Math.sin(fy)*sd;unbounded=true}
+ else if(goal&&canWalk()){dx=goal.x-pos.x;dz=goal.y-pos.z;if(Math.hypot(dx,dz)<.08){goal=null;dx=dz=0}}
+ if(unbounded){const l=Math.hypot(dx,dz);if(l){dx*=9/l;dz*=9/l}}
+ const moved=stepChar(kirill,dx,dz,dt,SPEED);
+ if((dx||dz)&&!moved)goal=null;
+ /* breadcrumbs for the followers */
+ const last=trail[trail.length-1];if(pos.distanceTo(last)>.1){trail.push(pos.clone());if(trail.length>400)trail.shift()}
+ /* followers walk Kirill's path, a little over a metre apart */
+ followers.forEach((f,i)=>{const tp=trail[Math.max(0,trail.length-1-(i+1)*11)],fp=f.c.group.position;
+  const dx=tp.x-fp.x,dz=tp.z-fp.z,d=Math.hypot(dx,dz);
+  if(d>.15&&!cast)stepChar(f.c,dx,dz,dt,SPEED*Math.min(1.25,.6+d*.5));else f.c.setSpeed(0)});
+ /* arriving at a door opens that building */
+ if(mode==='play'&&!cast&&!game.sheetOpen()){
+  let near=-1;DOORS.forEach((d,i)=>{if(Math.hypot(pos.x-d.x,pos.z-d.z)<.75)near=i});
+  if(near>=0&&near!==lastNear){goal=null;keys.clear();if(near===game.G.stage)fx.sparks(DOORS[near].clone().setY(1),40);if(!helpEl.classList.contains('min'))showHelp(false);game.arrive(near,NAMES[near])}
+  lastNear=near}
+};
+
+/* ---------- a little Christmas magic: tap the tree ---------- */
+let treeSpiral=-1,treeHinted=false;
+let treeTried=false;
+function treeMagic(){treeTried=true;
+ xmas.magic();game.SFX.jingle();treeSpiral=0;
+ fx.sparks(xmas.starPos(),30,{color:'#fff1b8',speed:1.5,up:1});
+}
+const treeStep=dt=>{
+ /* a ribbon of light spirals up the tree, then bursts from the star like a firework */
+ if(treeSpiral>=0){const before=treeSpiral;treeSpiral+=dt;
+  if(treeSpiral<1.4){for(let q=0;q<3;q++){const k=Math.min(1,treeSpiral/1.4)+q*.01,a=k*Math.PI*2*3.2,y=.4+k*3.2,r=1.3*(1-k*.85)+.1;
+   fx.mote({x:Math.cos(a)*r,y,z:Math.sin(a)*r},{color:['#ffd76a','#ff7f61','#7bd96a','#6ab8ff'][q%4],rise:.3,life:.7,jitter:.04,size:.11})}}
+  if(before<1.4&&treeSpiral>=1.4){const sp=xmas.starPos();
+   for(const col of ['#ffd76a','#ff5a4a','#7bd96a','#6ab8ff','#ff9ec7'])fx.sparks(sp,26,{color:col,speed:4.5,up:1.5,size:.13,life:1.4,dim:.8});
+   fx.confettiBurst(sp,60);fx.snowPuff(new THREE.Vector3(0,.2,0),20)}
+  if(treeSpiral>2.2)treeSpiral=-1}
+ /* the first time Kirill comes near the tree, a hint */
+ if(!treeHinted&&mode==='play'&&!game.sheetOpen()&&Math.hypot(kirill.group.position.x,kirill.group.position.z)<3.2){treeHinted=true;game.toast('Psst: tap the Christmas tree for a little magic')}
+};
+
+/* ---------- the finale: everyone casts their spirit animal at the Murk ---------- */
+let dawn=0;
+function startCast(){
+ goal=null;keys.clear();
+ const casters=[{c:kirill,kind:'octopus'},...followers.map(f=>({c:f.c,kind:f.kind}))];
+ const target=murk.center();
+ /* everyone turns to face the Murk */
+ for(const {c} of casters){const p=c.group.position;c.setFacing(Math.atan2(target.x-p.x,target.z-p.z));c.setSpeed(0)}
+ cast={t:0,casters,target,spirits:[],burst:false,done:false};
+}
+const bez=(a,b,c,t)=>a.clone().multiplyScalar((1-t)*(1-t)).add(b.clone().multiplyScalar(2*(1-t)*t)).add(c.clone().multiplyScalar(t*t));
+const tmpV=new THREE.Vector3();
+const castStep=dt=>{
+ const C=cast;C.t+=dt;const t=C.t;
+ C.casters.forEach(({c,kind},i)=>{
+  const wand=head(c,1.3).add(new THREE.Vector3(Math.cos(c.getFacing())*.25,0,-Math.sin(c.getFacing())*.25));
+  /* charge: light spirals in around the wand */
+  if(t<.9){const a=t*14+i*2,r=.7*(1-t/.9);fx.mote({x:wand.x+Math.cos(a)*r,y:wand.y+Math.sin(t*9)*.15,z:wand.z+Math.sin(a)*r},{color:'#bfe6ff',rise:.2,life:.4,jitter:.02,size:.12})}
+  /* release: each spirit leaves its caster's wand, staggered */
+  const t0=.9+i*.18;
+  if(t>=t0&&!C.spirits[i]){const sp=makeSpirit(S,kind);sp.from=wand.clone();sp.mid=wand.clone().lerp(C.target,.5).add(new THREE.Vector3((i-1)*2.2,3.2,1.5));sp.t0=t0;C.spirits[i]=sp;
+   fx.sparks(wand,40,{color:'#cfe9ff',speed:2.4});}
+ });
+ C.spirits.forEach((sp,i)=>{if(!sp)return;const k=Math.min(1,(t-sp.t0)/1.45),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+  if(k<1){const p=bez(sp.from,sp.mid,C.target,e);sp.group.position.copy(p);
+   sp.group.quaternion.copy(cam.quaternion);
+   /* face the way it flies, on screen */
+   const ahead=bez(sp.from,sp.mid,C.target,Math.min(1,e+.02)).project(cam),now=tmpV.copy(p).project(cam);
+   const sx=ahead.x<now.x?-1:1;sp.halo2.scale.setScalar(1.28+.08*Math.sin(t*9));const s=.6+e*.9+.05*Math.sin(t*12);sp.group.scale.set(s*sx,s,s);
+   fx.mote(p,{color:'#bfe3ff',rise:.1,life:.6,jitter:.3,size:.09});
+  }else if(!sp.hit){sp.hit=true;fx.sparks(C.target,45,{color:'#e6f4ff',speed:4,up:1,size:.12,dim:.5});murk.setLevel(Math.max(0,.6-.25*(i+1)));fx.shake=Math.max(fx.shake,.35);game.SFX.good()}
+  else{/* after the hit, spirits circle up and fade */
+   const a=(t-sp.t0-1.45)*2.4+i*2.1,r=2.2+i*.6;sp.group.position.set(C.target.x+Math.cos(a)*r,C.target.y+.6+(t-sp.t0-1.45)*.9,C.target.z+Math.sin(a)*r);sp.group.quaternion.copy(cam.quaternion);
+   const fade=Math.max(0,1-(t-sp.t0-1.45)/2.6);sp.setFade(fade);if(Math.random()<.6)fx.mote(sp.group.position,{color:'#bfe3ff',life:.6,size:.1})}
+ });
+ const allHit=C.spirits.length===C.casters.length&&C.spirits.every(s=>s&&s.hit);
+ if(allHit&&!C.burst){C.burst=t;
+  /* the Murk bursts into light */
+  fx.confettiBurst(C.target,170);fx.sparks(C.target,140,{speed:6.5,up:2,size:.14,life:1.6,dim:.45});fx.gloom(C.target,40,2.5);fx.shake=1;game.SFX.cast();
+  const G=game.G;G.stage=5;G.murk=0;G.light=100;
+  for(const d of DOORS)fx.sparks(d.clone().setY(1.2),24);
+ }
+ if(C.burst){const k=Math.min(1,(t-C.burst)/1.4);murk.dissolve(k);dawn=Math.min(1,(t-C.burst)/2.2)}
+ if(C.burst&&t-C.burst>4.2&&!C.done){C.done=true;C.spirits.forEach(s=>s&&S.remove(s.group));cast=null;game.open('win')}
+};
+
+/* ---------- camera: overview at the start, then it follows Kirill (and frames the Murk for the finale) ---------- */
+const follow=new THREE.Vector3(),shakeV=new THREE.Vector3();
+const camStep=dt=>{
+ if(hash.has('tx'))return;
+ let tgt,dist,pitch=.72;
+ if(mode==='intro'){tgt=new THREE.Vector3(0,0,-2.6);dist=44;CAM.yaw+=dt*.02}
+ else if(cast){tgt=kirill.group.position.clone().lerp(murk.group.position,.55);tgt.y=2.2;dist=19;pitch=.34}
+ else{tgt=follow.copy(kirill.group.position);tgt.y+=.6;dist=CAM.userDist??22;
+  /* keep Kirill above the open panel */
+  if(game.sheetOpen()){const frac=document.getElementById('sheet').offsetHeight/wrap.clientHeight,vh=2*dist*Math.tan(cam.fov*Math.PI/360)/Math.sin(CAM.pitch);
+   tgt=tgt.clone().add(new THREE.Vector3(Math.sin(CAM.yaw),0,Math.cos(CAM.yaw)).multiplyScalar(frac*vh*.5))}}
+ const ease=Math.min(1,dt*(cast?1.6:2.6));
+ CAM.target.lerp(tgt,ease);CAM.dist+=(dist-CAM.dist)*ease;if(cast||mode==='intro')CAM.pitch+=(pitch-CAM.pitch)*ease;
+ placeCam();
+ if(fx.shake>0){shakeV.set(Math.random()-.5,Math.random()-.5,Math.random()-.5).multiplyScalar(fx.shake*.5);cam.position.add(shakeV)}
+};
+/* zooming sets the distance the camera keeps from then on */
+R.domElement.addEventListener('wheel',()=>{CAM.userDist=CAM.dist},{passive:true});
+
+const clock=new THREE.Clock();
+let frames=0;
+let timeScale=1;
+const loop=()=>{const dt=Math.min(clock.getDelta(),.05)*timeScale;
+ walkStep(dt);
+ if(cast)castStep(dt);
+ treeStep(dt);
+ /* the Murk's mood: puffs of gloom when it grows, sparks when it shrinks */
+ const ml=game.G.stage>=5?0:game.G.murk/100;
+ if(ml>prevMurk+.01)fx.gloom(murk.center(),30,2);else if(ml<prevMurk-.01&&!cast)fx.sparks(murk.center(),30,{color:'#fff3c4'});prevMurk=ml;
+ murk.update(dt,kirill.group.position.clone().setY(1.2),fx);
+ beacon.update(dt,fx);
+ /* dawn after the finale: warmer, brighter light */
+ sun.intensity=base.sun*(1+dawn*.08);sun.color.copy(base.sunC).lerp(new THREE.Color('#ffd9a8'),dawn*.7);hemi.intensity=base.hemi*(1+dawn*.08);
+ amb.update(dt,1-dawn*.6);
+ xmas.update(dt,CAM.target,Math.min(1,game.G.light/100),dawn);
+ fx.update(dt);
+ camStep(dt);
+ marker.material.opacity=goal?.55+Math.sin(clock.elapsedTime*5)*.3:Math.max(0,marker.material.opacity-dt*3);
+ kirill.update(dt,cam.position);for(const f of followers)f.c.update(dt,cam.position);
+ {const b=cast?1.6:.27;for(const tp of [tiltH,tiltV])tp.uniforms.band.value+=(b-tp.uniforms.band.value)*Math.min(1,dt*3+(timeScale<1?1:0))}
+ composer.render();placeLabels();if(++frames===3)document.title='The Wizards of Expert Ops';requestAnimationFrame(loop)};
+const sizeFx=()=>{const h=wrap.clientHeight*R.getPixelRatio()*2;fx.setPixelScale(h);amb.setPixelScale(h);xmas.setPixelScale(h)};addEventListener('resize',sizeFx);sizeFx();
+
+/* testing: #sim=seconds fast-forwards the walk; #stage=n jumps ahead with a full team; #finale plays the cast */
+if(hash.has('stage')){const G=game.G;G.stage=+hash.get('stage');G.team=['octopus','fox','heron'];G.picks=['ref','reg','alum'];G.vetted=4;G.admitted=2;G.goodAdm=2;mode='play';game.close()}
+else if(!hash.has('play'))game.open('intro');else{mode='play';game.close();showHelp(true)}
+if(hash.has('sim')){for(let t=0;t<+hash.get('sim');t+=1/60){walkStep(1/60);camStep(1/60);kirill.update(1/60,cam.position);for(const f of followers)f.c.update(1/60,cam.position)}if(hash.has('hold'))timeScale=1e-4}
+if(hash.has('finale'))setTimeout(()=>startCast(),2500);
+/* testing: #screen=review|boss|win opens that panel; #ri=n / #bi=n pick the item, #pick=key answers it */
+if(hash.has('screen')){const G=game.G,sc=hash.get('screen');if(hash.has('ri'))G.ri=+hash.get('ri');if(hash.has('bi'))G.bi=+hash.get('bi');if(hash.has('pick'))G.bpick=hash.get('pick');if(hash.has('hint'))G.hint=true;
+ if(sc==='win'){Object.assign(G,{src:3,vet:4,rev:5,boss:3,caught:3,shipped:1,sentBack:3})}game.open(sc)}
+/* testing: #magic=seconds plays the tree magic up to that moment and holds it */
+if(hash.has('magic')){treeMagic();for(let t=0;t<+hash.get('magic');t+=1/30){treeStep(1/30);fx.update(1/30);xmas.update(1/30,CAM.target,.3,0)}timeScale=1e-4}
+/* testing: #ft=seconds plays the finale up to that moment and holds it there */
+if(hash.has('ft')){await Promise.all(spawnJobs);window.__ready=true;
+ /* line the team up south of the tree, facing north */
+ followers.forEach((f,i)=>f.c.group.position.set((i?1:-1)*1.2,0,3.6));startCast();const end=+hash.get('ft');for(let t=0;t<end;t+=1/30){const d=1/30;if(cast)castStep(d);fx.update(d);murk.update(d,kirill.group.position,fx);camStep(d)}timeScale=0.0001;}
+loop();
+window.__three={S,cam,CAM,placeCam,R,kirill,game,walkTo:(x,z)=>{goal=new THREE.Vector2(x,z)}};
+</script>
+</body>
+</html>
