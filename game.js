@@ -5,7 +5,7 @@ const CFG={
  author:'Kirill Borisov',
  role:'Internal Strategic Projects Lead',
  auditUrl:'https://github.com/kiborisov/financebench-audit',
- contact:'',
+ contact:'https://www.linkedin.com/in/kiborisov',
  hello:"Welcome, wizard. Our answers keep going wrong, and only trusted experts can fix them."
 };
 
@@ -239,7 +239,7 @@ const V={
   </section>
   </div>
   <div class="row">${CFG.auditUrl?`<a class="btn" href="${esc(CFG.auditUrl)}" target="_blank" rel="noopener">Read the full audit write-up</a>`:''}<button class="btn alt" data-a="walk">Walk the village at dawn</button><button class="btn alt" data-a="again">Play again</button></div>
-  <p class="small" style="margin-top:14px">A game by ${esc(CFG.author)}, sworn protector of high-quality data${CFG.contact?` · ${esc(CFG.contact)}`:''}<br>An independent, non-commercial personal project. Not affiliated with or endorsed by Patronus AI.</p>`}
+  <p class="small" style="margin-top:14px">A game by ${esc(CFG.author)}, sworn protector of high-quality data${CFG.contact?` · <a href="${esc(CFG.contact)}" target="_blank" rel="noopener">LinkedIn</a>`:''}<br>An independent, non-commercial personal project. Not affiliated with or endorsed by Patronus AI.</p>`}
 };
 
 /* ---------- ui ---------- */
